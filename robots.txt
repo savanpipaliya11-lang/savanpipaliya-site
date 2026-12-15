@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://savanpipaliya.in/sitemap.xml
