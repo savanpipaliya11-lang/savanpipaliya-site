@@ -6,7 +6,7 @@
 
   // nav: solid on scroll, mobile menu
   const nav = $('#nav');
-  const onScroll = () => nav && nav.classList.toggle('is-solid', scrollY > 30);
+  const onScroll = () => nav && nav.classList.toggle('is-solid', scrollY > 30 || !!document.querySelector('.menu.open'));
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
   const burger = $('#burger'), menu = $('#menu');
   if (burger && menu) {
@@ -15,34 +15,10 @@
       burger.setAttribute('aria-expanded', String(open));
       nav.classList.add('is-solid');
     });
-    $$('a', menu).forEach((a) => a.addEventListener('click', () => { menu.classList.remove('open'); burger.setAttribute('aria-expanded', 'false'); }));
-  }
-
-  // hero reel: captions word by word
-  const cap = $('#cap');
-  if (cap) {
-    const lines = [[['Every'], ['cut']], [['starts'], ['on the']], [['real', 1], ['word', 1]], [['made'], ['for']], [['your', 1], ['brand', 1]]];
-    const bar = $('#bar'), tc = $('#tc'), pauseBtn = $('#pause');
-    let i = 0, t = 0, running = !reduce, timer = null;
-    const draw = () => {
-      cap.replaceChildren();
-      lines[i].forEach(([w, k], n) => {
-        const s = document.createElement('span');
-        if (k) { const e = document.createElement('em'); e.textContent = w; s.append(e); } else s.textContent = w;
-        if (n) cap.append(' ');
-        cap.append(s);
-      });
-      bar.style.width = ((i + 1) / lines.length * 100) + '%';
-      t += 0.9; const sec = Math.floor(t), f = Math.floor((t - sec) * 30);
-      tc.textContent = `00:${String(sec).padStart(2, '0')}:${String(f).padStart(2, '0')}`;
-    };
-    const tick = () => { i = (i + 1) % lines.length; if (!i) t = 0; draw(); };
-    const start = () => { if (!timer) timer = setInterval(tick, 900); };
-    const stop = () => { clearInterval(timer); timer = null; };
-    const sync = () => { pauseBtn.textContent = running ? 'Pause' : 'Play'; running ? start() : stop(); };
-    pauseBtn.addEventListener('click', () => { running = !running; sync(); });
-    draw(); sync();
-    new IntersectionObserver(([e]) => { if (!e.isIntersecting) stop(); else if (running) start(); }).observe(cap);
+    const close = () => { menu.classList.remove('open'); burger.setAttribute('aria-expanded', 'false'); onScroll(); };
+    $$('a', menu).forEach((a) => a.addEventListener('click', close));
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('open')) { close(); burger.focus(); } });
+    addEventListener('click', (e) => { if (menu.classList.contains('open') && !nav.contains(e.target)) close(); });
   }
 
   // rails
@@ -77,13 +53,13 @@
       const text = [
         `Hi Savan, I'm ${name.value.trim()}${biz.value.trim() ? ' from ' + biz.value.trim() : ''}.`,
         services.length ? `I'm interested in: ${services.join(', ')}.` : '',
-        form.elements.who.value ? `I am: ${form.elements.who.value}.` : '',
+        form.elements.who.value ? `Category: ${form.elements.who.value}.` : '',
         form.elements.note.value.trim() ? `About my project: ${form.elements.note.value.trim()}` : ''
       ].filter(Boolean).join('\n');
       const url = `https://wa.me/${WA}?text=${encodeURIComponent(text)}`;
-      const w = window.open(url, '_blank', 'noopener');
-      msg.textContent = w ? 'WhatsApp opened with your message. Press send there.' : '';
-      if (!w) { const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Open WhatsApp with your message'; msg.append(a); }
+      const w = window.open(url, '_blank');
+      if (w) { w.opener = null; msg.textContent = 'WhatsApp opened in a new tab with your message. Press send there.'; }
+      else { msg.textContent = 'Your browser blocked the new tab. '; const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Open WhatsApp with your message'; msg.append(a); }
     });
   }
 
