@@ -1,5 +1,8 @@
 {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // clickjacking guard: if another website puts this page inside a frame, break out of it
+  try { if (window.top !== window.self) void window.top.location.hostname; }
+  catch (e) { try { window.top.location = window.location.href; } catch (e2) { document.documentElement.hidden = true; } }
   const WA = '917698929177';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
